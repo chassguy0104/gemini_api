@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FAQ Assistant Pro</title>
+<style>
+  :root {
+    /* Multi-color gradient definitions */
+    --user-bubble: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --btn-bg: linear-gradient(135deg, #b300ff 0%, #00e5ff 100%);
+    --btn-bg-hover: linear-gradient(135deg, #ff00ff 0%, #00e5ff 100%);
+    --login-bg: linear-gradient(135deg, #23a6d5 0%, #23d5ab 100%);
+    
+    /* Neon Glow Colors (Blade Runner Style) */
+    --neon-cyan: #00e5ff;
+    --neon-purple: #b300ff;
+    --neon-pink: #ff00ff;
+    
+    /* Glassmorphism settings */
+    --panel-bg: rgba(10, 10, 15, 0.75); 
+    --panel-border: rgba(255, 255, 255, 0.15);
+    --bot-bubble: rgba(0, 0, 0, 0.4);
+    
+    /* Text */
+    --text-main: #ffffff;
+    --text-muted: #cbd5e1;
+    --error-bg: rgba(239, 68, 68, 0.2);
+    --error-text: #fca5a5;
+  }
+
+  * { box-sizing: border-box; }
+
+  /* 4-Color Vibrant Animated Background */
+  @keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* --- NEON PULSE ANIMATIONS --- */
+  @keyframes neonTextPulse {
+    0% { text-shadow: 0 0 15px rgba(0, 229, 255, 0.8), 0 0 25px rgba(255, 0, 255, 0.5); }
+    50% { text-shadow: 0 0 25px rgba(255, 0, 255, 0.9), 0 0 15px rgba(0, 229, 255, 0.6); }
+    100% { text-shadow: 0 0 15px rgba(0, 229, 255, 0.8), 0 0 25px rgba(255, 0, 255, 0.5); }
+  }
+
+  @keyframes cardPulse {
+    0% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.6), inset 0 0 10px rgba(179, 0, 255, 0.4); }
+    50% { box-shadow: 0 0 20px rgba(179, 0, 255, 0.7), inset 0 0 15px rgba(0, 229, 255, 0.5); }
+    100% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.6), inset 0 0 10px rgba(179, 0, 255, 0.4); }
+  }
+
+  @keyframes inputPulse {
+    0% { box-shadow: 0 0 15px rgba(179, 0, 255, 0.6), inset 0 2px 5px rgba(0,0,0,0.5); }
+    50% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.6), inset 0 2px 5px rgba(0,0,0,0.5); }
+    100% { box-shadow: 0 0 15px rgba(179, 0, 255, 0.6), inset 0 2px 5px rgba(0,0,0,0.5); }
+  }
+
+  @keyframes btnPulse {
+    0% { box-shadow: 0 0 20px rgba(255, 0, 255, 0.6), 0 0 30px rgba(0, 229, 255, 0.4); }
+    50% { box-shadow: 0 0 30px rgba(0, 229, 255, 0.7), 0 0 20px rgba(255, 0, 255, 0.5); }
+    100% { box-shadow: 0 0 20px rgba(255, 0, 255, 0.6), 0 0 30px rgba(0, 229, 255, 0.4); }
+  }
+  
+  @keyframes blinkGlow {
+    0%, 100% { opacity: 1; box-shadow: 0 0 10px #00ff66; }
+    50% { opacity: 0.5; box-shadow: 0 0 2px #00ff66; }
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Glassmorphism Header */
+  header {
+    padding: 20px 32px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+  }
+
+  header .title {
+    font-size: 24px;
+    font-weight: 800;
+    background: linear-gradient(to right, var(--neon-cyan), var(--neon-pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+    animation: neonTextPulse 3s ease-in-out infinite;
+  }
+
+  header .subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .header-actions { display: flex; gap: 12px; align-items: center; }
+
+  /* Main 3-Column Layout */
+  .layout-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Sidebars (Left & Right) */
+  .sidebar {
+    width: 280px;
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    overflow-y: auto;
+    z-index: 5;
+  }
+
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+
+  .left-panel {
+    border-right: 1px solid rgba(179, 0, 255, 0.3);
+    box-shadow: inset -10px 0 20px rgba(179, 0, 255, 0.05);
+  }
+
+  .sidebar-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .left-panel .sidebar-title {
+    color: var(--neon-purple);
+    text-shadow: 0 0 10px rgba(179, 0, 255, 0.6);
+  }
+
+  .history-item {
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .history-item:hover {
+    background: rgba(179, 0, 255, 0.15);
+    border-left: 3px solid var(--neon-purple);
+    color: white;
+    box-shadow: 0 0 15px rgba(179, 0, 255, 0.3);
+  }
+
+  .right-panel {
+    border-left: 1px solid rgba(0, 229, 255, 0.3);
+    box-shadow: inset 10px 0 20px rgba(0, 229, 255, 0.05);
+  }
+
+  .right-panel .sidebar-title {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+  }
+
+  .stat-box {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(0, 229, 255, 0.15);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  
+  .stat-value {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    background: #00ff66;
+    border-radius: 50%;
+    animation: blinkGlow 2s infinite;
+  }
+
+  .neon-cyan-text {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+  }
+
+  .progress-bg {
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .progress-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-purple), var(--neon-cyan));
+    box-shadow: 0 0 10px var(--neon-cyan);
+    transition: width 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 44px;
+    height: 22px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+
+  .toggle-switch.active {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+  }
+
+  .toggle-switch.active::after {
+    left: 24px;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 8px var(--neon-cyan);
+  }
+
+  /* Center Area (Chat & Input) */
+  .center-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scroll-behavior: smooth;
+  }
+
+  main::-webkit-scrollbar { width: 8px; }
+  main::-webkit-scrollbar-track { background: transparent; }
+  main::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+
+  /* FAQ Carousel (Empty State) - SCALED UP */
+  .faq-container {
+    margin: auto 0;
+    width: 100%;
+    animation: fadeIn 0.5s ease forwards;
+  }
+
+  .faq-header-text {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 42px; 
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  .creator-text {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 18px; 
+    font-weight: 600;
+    background: linear-gradient(to right, #ffd700, #ffb199);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+    margin-bottom: 40px; 
+    text-shadow: 0 2px 10px rgba(255, 215, 0, 0.3);
+    letter-spacing: 0.5px;
+  }
+
+  .carousel-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 1000px; 
+    margin: 0 auto;
+  }
+
+  .carousel-viewport {
+    width: 100%;
+    overflow: hidden;
+    padding: 45px 0; 
+    margin: -45px 0;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  }
+
+  .faq-carousel {
+    display: flex;
+    gap: 24px; 
+    width: max-content;
+    will-change: transform;
+  }
+
+  /* Neon Pulsing FAQ Cards - SCALED UP */
+  .faq-card {
+    font-family: 'Fredoka', sans-serif;
+    flex: 0 0 auto;
+    width: 280px; 
+    height: 140px; 
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    border-radius: 16px;
+    padding: 24px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 18px; 
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    animation: cardPulse 4s infinite alternate;
+  }
+
+  .faq-card:hover {
+    background: rgba(0, 0, 0, 0.7);
+    border-color: var(--neon-cyan);
+    transform: translateY(-6px);
+    color: var(--neon-cyan);
+    animation: none; 
+    box-shadow: 0 0 35px rgba(0, 229, 255, 0.8), inset 0 0 20px rgba(255, 0, 255, 0.5);
+  }
+
+  .scroll-btn {
+    background: rgba(10, 10, 15, 0.8);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    width: 52px; 
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+    font-size: 20px;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.5);
+  }
+
+  .scroll-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.8);
+  }
+
+  #scrollLeftBtn { left: -15px; }
+  #scrollRightBtn { right: -15px; }
+
+  /* Chat Messages */
+  .msg {
+    max-width: 85%;
+    padding: 16px 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    animation: fadeIn 0.3s ease forwards;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    background: var(--user-bubble);
+    color: white;
+    border-radius: 20px 20px 4px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .msg.bot {
+    align-self: flex-start;
+    background: var(--bot-bubble);
+    color: var(--text-main);
+    border-radius: 20px 20px 20px 4px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border);
+  }
+
+  .msg.loading {
+    align-self: flex-start;
+    background: transparent;
+    color: var(--neon-cyan);
+    font-style: italic;
+    font-weight: 600;
+    box-shadow: none;
+    padding: 8px 18px;
+    text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+  }
+  .msg.loading::after { content: ''; animation: dots 1.5s steps(4, end) infinite; }
+  @keyframes dots { 0%, 20% { content: ''; } 40% { content: '.'; } 60% { content: '..'; } 80%, 100% { content: '...'; } }
+
+  /* Chat Footer Area */
+  .chat-footer {
+    padding: 24px 40px;
+    background: transparent;
+  }
+
+  form {
+    max-width: 100%;
+    display: flex;
+    gap: 16px;
+    position: relative;
+  }
+
+  #questionInput {
+    flex: 1;
+    padding: 18px 24px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(179, 0, 255, 0.4);
+    border-radius: 16px;
+    font-size: 16px;
+    color: var(--text-main);
+    outline: none;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    animation: inputPulse 3.5s infinite alternate;
+  }
+  
+  #questionInput::placeholder { color: rgba(255, 255, 255, 0.4); }
+
+  #questionInput:focus { 
+    border-color: var(--neon-cyan); 
+    background: rgba(0, 0, 0, 0.7);
+    animation: none; 
+    box-shadow: 0 0 25px rgba(0, 229, 255, 0.7), inset 0 2px 5px rgba(0,0,0,0.5);
+  }
+
+  #askBtn {
+    background: var(--btn-bg);
+    color: white;
+    border: none;
+    padding: 0 32px;
+    border-radius: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    animation: btnPulse 3s infinite alternate;
+  }
+  
+  #askBtn:disabled { opacity: 0.6; cursor: not-allowed; background: #475569; animation: none; box-shadow: none; }
+  
+  #askBtn:not(:disabled):hover { 
+    transform: translateY(-2px);
+    background: var(--btn-bg-hover);
+    animation: none; 
+    box-shadow: 0 0 30px rgba(255, 0, 255, 0.8), 0 0 45px rgba(0, 229, 255, 0.7); 
+  }
+
+  .hint { text-align: center; font-size: 13px; color: rgba(255,255,255,0.8); margin-top: 14px; }
+  
+  .btn-secondary {
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid var(--panel-border);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-main);
+  }
+  .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.4); }
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="title">FAQ Assistant Pro</div>
+    <div class="subtitle">Ask anything — powered by Gemini</div>
+  </div>
+  <div class="header-actions">
+    <button id="resetBtn" class="btn-secondary" type="button">Reset chat</button>
+  </div>
+</header>
+
+<div class="layout-container">
+  <aside class="sidebar left-panel">
+    <div class="sidebar-title">Neural Archives</div>
+    
+    <div class="history-item">How do I reset my password?</div>
+    <div class="history-item">Machine Learning architecture basics</div>
+    <div class="history-item">Update payment method</div>
+    <div class="history-item">Replicant empathy testing</div>
+    <div class="history-item">API rate limits explained</div>
+  </aside>
+
+  <div class="center-column">
+    <main id="chatWindow">
+      <div class="faq-container" id="emptyState">
+        <div class="faq-header-text">Suggested Questions</div>
+        <div class="creator-text">Created by Vedant</div>
+        
+        <div class="carousel-wrapper">
+          <button class="scroll-btn" id="scrollLeftBtn">❮</button>
+          <div class="carousel-viewport">
+            <div class="faq-carousel" id="faqCarousel">
+              <div class="faq-card">What is Machine Learning?</div>
+              <div class="faq-card">How do I reset my password?</div>
+              <div class="faq-card">What is your refund policy?</div>
+              <div class="faq-card">How does the AI work?</div>
+              <div class="faq-card">How do I contact human support?</div>
+              <div class="faq-card">Can I upgrade my subscription?</div>
+            </div>
+          </div>
+          <button class="scroll-btn" id="scrollRightBtn">❯</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="chat-footer">
+      <form id="chatForm">
+        <input type="text" id="questionInput" placeholder="Initialize query sequence..." autocomplete="off" maxlength="2000" />
+        <button id="askBtn" type="submit">Ask</button>
+      </form>
+      <div class="hint">Connection encrypted. Transmitting to local Python server for Gemini API processing.</div>
+    </div>
+  </div>
+
+  <aside class="sidebar right-panel">
+    <div class="sidebar-title">System Diagnostics</div>
+    
+    <div class="stat-box">
+      <span class="stat-label">Core Status</span>
+      <span class="stat-value"><div class="status-dot"></div> ONLINE</span>
+    </div>
+
+    <div class="stat-box">
+      <span class="stat-label">Server Latency</span>
+      <span class="stat-value neon-cyan-text">0 ms</span>
+    </div>
+
+    <div class="stat-box">
+      <span class="stat-label">Session Token Quota</span>
+      <div class="progress-bg"><div class="progress-fill" id="tokenProgressFill" style="width: 100%;"></div></div>
+      <span class="stat-label" id="tokenProgressText" style="text-align: right; margin-top: 4px; font-size: 10px;">100% Remaining</span>
+    </div>
+
+    <div class="stat-box">
+      <span class="stat-label">Model Parameters</span>
+      <div class="toggle-row">
+        <span style="font-size: 13px;">Strict Mode</span>
+        <div class="toggle-switch"></div>
+      </div>
+      <div class="toggle-row">
+        <span style="font-size: 13px;">Creative Mode</span>
+        <div class="toggle-switch active"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const sessionId = "session-" + Math.random().toString(36).slice(2);
+
+  const chatWindow = document.getElementById("chatWindow");
+  const emptyState = document.getElementById("emptyState");
+  const chatForm = document.getElementById("chatForm");
+  const questionInput = document.getElementById("questionInput");
+  const askBtn = document.getElementById("askBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  
+  const faqCarousel = document.getElementById("faqCarousel");
+  const scrollRightBtn = document.getElementById("scrollRightBtn");
+  const scrollLeftBtn = document.getElementById("scrollLeftBtn");
+
+  let isAnimating = false;
+
+  function bindFaqCards() {
+    const cards = document.querySelectorAll('.faq-card, .history-item');
+    cards.forEach(card => {
+      const newCard = card.cloneNode(true);
+      card.replaceWith(newCard);
+      newCard.addEventListener('click', () => {
+        questionInput.value = newCard.innerText;
+        chatForm.dispatchEvent(new Event('submit'));
+      });
+    });
+  }
+
+  if(faqCarousel) bindFaqCards();
+
+  if (scrollRightBtn && faqCarousel) {
+    scrollRightBtn.addEventListener('click', () => {
+      if (isAnimating) return;
+      isAnimating = true;
+      const firstCard = faqCarousel.firstElementChild;
+      const gap = parseInt(window.getComputedStyle(faqCarousel).gap) || 24;
+      const moveDistance = firstCard.offsetWidth + gap;
+
+      faqCarousel.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)';
+      faqCarousel.style.transform = `translateX(-${moveDistance}px)`;
+
+      setTimeout(() => {
+        faqCarousel.style.transition = 'none';
+        faqCarousel.appendChild(firstCard);
+        faqCarousel.style.transform = 'translateX(0)';
+        bindFaqCards();
+        isAnimating = false;
+      }, 400); 
+    });
+  }
+
+  if (scrollLeftBtn && faqCarousel) {
+    scrollLeftBtn.addEventListener('click', () => {
+      if (isAnimating) return;
+      isAnimating = true;
+      const lastCard = faqCarousel.lastElementChild;
+      const gap = parseInt(window.getComputedStyle(faqCarousel).gap) || 24;
+      const moveDistance = lastCard.offsetWidth + gap;
+
+      faqCarousel.style.transition = 'none';
+      faqCarousel.prepend(lastCard);
+      faqCarousel.style.transform = `translateX(-${moveDistance}px)`;
+      faqCarousel.offsetHeight; 
+      
+      faqCarousel.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1)';
+      faqCarousel.style.transform = 'translateX(0)';
+
+      setTimeout(() => {
+        faqCarousel.style.transition = 'none';
+        bindFaqCards();
+        isAnimating = false;
+      }, 400); 
+    });
+  }
+
+  function addMessage(text, type) {
+    if (emptyState && chatWindow.contains(emptyState)) {
+      emptyState.remove();
+    }
+    const div = document.createElement("div");
+    div.className = "msg " + type;
+    div.textContent = text;
+    chatWindow.appendChild(div);
+    chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'smooth' });
+    return div;
+  }
+
+  // --- SYSTEM DIAGNOSTICS INTERACTION ---
+  const latencyDisplay = document.querySelector('.neon-cyan-text');
+  const tokenProgressFill = document.getElementById('tokenProgressFill');
+  const tokenProgressText = document.getElementById('tokenProgressText');
+  
+  const toggles = document.querySelectorAll('.toggle-switch');
+  const strictToggle = toggles[0];
+  const creativeToggle = toggles[1];
+
+  if (strictToggle && creativeToggle) {
+    strictToggle.addEventListener('click', () => {
+      strictToggle.classList.add('active');
+      creativeToggle.classList.remove('active');
+    });
+
+    creativeToggle.addEventListener('click', () => {
+      creativeToggle.classList.add('active');
+      strictToggle.classList.remove('active');
+    });
+  }
+
+  // --- CHAT FORM SUBMISSION ---
+  chatForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const question = questionInput.value.trim();
+    if (!question) return;
+
+    addMessage(question, "user");
+    questionInput.value = "";
+    askBtn.disabled = true;
+
+    if (latencyDisplay) latencyDisplay.textContent = "...";
+    const loadingEl = addMessage("Thinking", "loading");
+
+    try {
+      const isCreativeActive = creativeToggle ? creativeToggle.classList.contains('active') : true;
+
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          question, 
+          session_id: sessionId,
+          creative_mode: isCreativeActive
+        }),
+      });
+
+      const data = await res.json();
+      loadingEl.remove();
+
+      if (!res.ok) {
+        addMessage(data.error || "Something went wrong.", "error");
+        if (latencyDisplay) latencyDisplay.textContent = "ERR";
+      } else {
+        addMessage(data.answer, "bot");
+        
+        // Update Latency Output
+        if (latencyDisplay && data.latency_ms !== undefined) {
+          latencyDisplay.textContent = `${data.latency_ms} ms`;
+        }
+
+        // Update Token Quota Metric Bar
+        if (tokenProgressFill && tokenProgressText && data.token_percentage !== undefined) {
+          tokenProgressFill.style.width = `${data.token_percentage}%`;
+          tokenProgressText.textContent = `${data.token_percentage}% Remaining`;
+          
+          if (data.token_percentage <= 20) {
+            tokenProgressFill.style.background = 'linear-gradient(90deg, #ff0055, #ff0000)';
+            tokenProgressFill.style.boxShadow = '0 0 10px #ff0000';
+            tokenProgressText.style.color = '#ffb3b3';
+          }
+        }
+      }
+    } catch (err) {
+      loadingEl.remove();
+      addMessage("Could not reach the server. Is app.py running?", "error");
+      if (latencyDisplay) latencyDisplay.textContent = "OFFLINE";
+    } finally {
+      askBtn.disabled = false;
+      questionInput.focus();
+    }
+  });
+
+  // --- RESET SESSION ---
+  resetBtn.addEventListener("click", async () => {
+    await fetch("/api/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId }),
+    });
+    location.reload();
+  });
+
+  questionInput.focus();
+</script>
+</body>
+</html>
